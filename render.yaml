@@ -55,6 +55,6 @@ services:
       - key: UPLOAD_DIR
         value: ./uploads
       - key: PUBLIC_API_URL
-        value: https://wasl-backend.onrender.com
+        value: https://wasl-backend-bk0z.onrender.com
       - key: SEED_ON_START
         value: "true"

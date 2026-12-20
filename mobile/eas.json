@@ -17,7 +17,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://wasl-backend.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://wasl-backend-bk0z.onrender.com"
       }
     },
     "production": {

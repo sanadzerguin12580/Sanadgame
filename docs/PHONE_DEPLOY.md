@@ -43,7 +43,7 @@ Do this in the phone browser.
    PostgreSQL database, runs the database migrations and loads the demo data.
 7. When the service is **Live**, open this link in the phone browser:
 
-   <https://wasl-backend.onrender.com/health>
+   <https://wasl-backend-bk0z.onrender.com/health>
 
    You must see `{"ok":true,"service":"chat-backend",...}`.
 
@@ -119,7 +119,7 @@ The build runs on Expo servers. You need a free Expo account: create one at
 
 4. Check the backend URL in the APK settings. Open `eas.json` and make sure
    `build.preview.env.EXPO_PUBLIC_API_URL` is your real Render URL
-   (`https://wasl-backend.onrender.com`, or the URL from step 1):
+   (`https://wasl-backend-bk0z.onrender.com`, or the URL from step 1):
 
    ```bash
    nano eas.json
