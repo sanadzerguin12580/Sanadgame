@@ -1,0 +1,467 @@
+// Prisma schema for the messaging backend (PostgreSQL).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ChatType {
+  PRIVATE
+  GROUP
+}
+
+enum MemberRole {
+  MEMBER
+  ADMIN
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+  LOCATION
+  CONTACT
+  STICKER
+}
+
+enum LastSeenPrivacy {
+  EVERYBODY
+  CONTACTS
+  NOBODY
+}
+
+enum StoryPrivacy {
+  ALL_CONTACTS
+  SELECTED
+  ONLY_ME
+}
+
+enum StoryType {
+  IMAGE
+  VIDEO
+  TEXT
+}
+
+enum CallType {
+  VOICE
+  VIDEO
+}
+
+enum CallStatus {
+  RINGING
+  ANSWERED
+  MISSED
+  DECLINED
+  ENDED
+  CANCELLED
+  FAILED
+}
+
+enum NotificationLevel {
+  ALL
+  MENTIONS
+  NONE
+}
+
+enum MediaPurpose {
+  CHAT
+  AVATAR
+  STORY
+  STICKER
+  NOTE
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+  STICKER
+  AVATAR
+}
+
+model User {
+  id              String          @id @default(uuid())
+  phone           String          @unique
+  name            String          @default("")
+  bio             String          @default("")
+  avatarMediaId   String?
+  avatarMedia     Media?          @relation("UserAvatar", fields: [avatarMediaId], references: [id], onDelete: SetNull)
+  lastSeenPrivacy LastSeenPrivacy @default(CONTACTS)
+  lastSeenAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  settings        UserSettings?
+  refreshTokens   RefreshToken[]
+  deviceTokens    DeviceToken[]
+  contactsOwned   Contact[]       @relation("ContactOwner")
+  contactOf       Contact[]       @relation("ContactTarget")
+  blocksMade      Block[]         @relation("Blocker")
+  blocksReceived  Block[]         @relation("Blocked")
+  reportsMade     Report[]        @relation("Reporter")
+  reportsReceived Report[]        @relation("Reported")
+  chatsCreated    Chat[]          @relation("ChatCreator")
+  memberships     ChatMember[]
+  messages        Message[]
+  receipts        MessageReceipt[]
+  reactions       MessageReaction[]
+  starred         StarredMessage[]
+  deletions       MessageDeletion[]
+  media           Media[]
+  stickerPacks    StickerPack[]
+  stickers        Sticker[]
+  userStickers    UserSticker[]
+  stories         Story[]
+  storyViews      StoryView[]
+  storyRecipients StoryRecipient[]
+  notes           Note[]
+  callsMade       Call[]          @relation("Caller")
+  callsReceived   Call[]          @relation("Callee")
+}
+
+model UserSettings {
+  userId                String  @id
+  user                  User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushEnabled           Boolean @default(true)
+  showPreview           Boolean @default(true)
+  storyNotifications    Boolean @default(true)
+  groupNotifications    Boolean @default(true)
+  readReceiptsEnabled   Boolean @default(true)
+  language              String  @default("ar")
+  theme                 String  @default("system")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  deviceInfo   String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model OtpCode {
+  id         String    @id @default(uuid())
+  phone      String
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model DeviceToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  platform  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Contact {
+  id            String   @id @default(uuid())
+  ownerId       String
+  owner         User     @relation("ContactOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  contactUserId String
+  contactUser   User     @relation("ContactTarget", fields: [contactUserId], references: [id], onDelete: Cascade)
+  phoneName     String?
+  createdAt     DateTime @default(now())
+
+  @@unique([ownerId, contactUserId])
+  @@index([contactUserId])
+}
+
+model Block {
+  id        String   @id @default(uuid())
+  blockerId String
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+}
+
+model Report {
+  id             String   @id @default(uuid())
+  reporterId     String
+  reporter       User     @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUserId String
+  reportedUser   User     @relation("Reported", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  chatId         String?
+  messageId      String?
+  reason         String
+  details        String?
+  status         String   @default("OPEN")
+  createdAt      DateTime @default(now())
+}
+
+model Chat {
+  id            String       @id @default(uuid())
+  type          ChatType
+  name          String?
+  avatarMediaId String?
+  avatarMedia   Media?       @relation("ChatAvatar", fields: [avatarMediaId], references: [id], onDelete: SetNull)
+  createdById   String?
+  createdBy     User?        @relation("ChatCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  members  ChatMember[]
+  messages Message[]
+
+  @@index([updatedAt])
+}
+
+model ChatMember {
+  id                String            @id @default(uuid())
+  chatId            String
+  chat              Chat              @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role              MemberRole        @default(MEMBER)
+  joinedAt          DateTime          @default(now())
+  leftAt            DateTime?
+  lastReadAt        DateTime?
+  isPinned          Boolean           @default(false)
+  isArchived        Boolean           @default(false)
+  isMuted           Boolean           @default(false)
+  mutedUntil        DateTime?
+  notificationLevel NotificationLevel @default(ALL)
+
+  @@unique([chatId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id              String        @id @default(uuid())
+  chatId          String
+  chat            Chat          @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  senderId        String
+  sender          User          @relation(fields: [senderId], references: [id])
+  clientId        String
+  type            MessageType
+  ciphertext      String
+  replyToId       String?
+  replyTo         Message?      @relation("MessageReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies         Message[]     @relation("MessageReply")
+  forwardedFromId String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  editedAt        DateTime?
+  deletedAt       DateTime?
+
+  receipts  MessageReceipt[]
+  reactions MessageReaction[]
+  starredBy StarredMessage[]
+  deletedBy MessageDeletion[]
+
+  @@unique([chatId, clientId])
+  @@index([chatId, createdAt])
+}
+
+model MessageReceipt {
+  id          String    @id @default(uuid())
+  messageId   String
+  message     Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveredAt DateTime?
+  readAt      DateTime?
+
+  @@unique([messageId, userId])
+  @@index([userId, deliveredAt])
+}
+
+model MessageReaction {
+  id        String   @id @default(uuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, userId])
+}
+
+model StarredMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, messageId])
+}
+
+model MessageDeletion {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, messageId])
+}
+
+model Media {
+  id         String       @id @default(uuid())
+  ownerId    String
+  owner      User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  purpose    MediaPurpose
+  kind       MediaKind
+  key        String       @unique
+  mime       String
+  size       Int
+  name       String?
+  width      Int?
+  height     Int?
+  durationMs Int?
+  waveform   Json?
+  createdAt  DateTime     @default(now())
+
+  userAvatars User[]    @relation("UserAvatar")
+  chatAvatars Chat[]    @relation("ChatAvatar")
+  stickers    Sticker[]
+  stories     Story[]
+}
+
+model StickerPack {
+  id        String   @id @default(uuid())
+  name      String
+  isSystem  Boolean  @default(false)
+  creatorId String?
+  creator   User?    @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  stickers Sticker[]
+
+  @@index([creatorId])
+}
+
+model Sticker {
+  id           String        @id @default(uuid())
+  packId       String
+  pack         StickerPack   @relation(fields: [packId], references: [id], onDelete: Cascade)
+  name         String?
+  emoji        String?
+  tags         String[]      @default([])
+  mediaId      String?
+  media        Media?        @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  builtinEmoji String?
+  createdById  String?
+  createdBy    User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+
+  userStickers UserSticker[]
+
+  @@index([packId])
+}
+
+model UserSticker {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stickerId  String
+  sticker    Sticker  @relation(fields: [stickerId], references: [id], onDelete: Cascade)
+  isFavorite Boolean  @default(false)
+  useCount   Int      @default(0)
+  lastUsedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, stickerId])
+  @@index([userId, lastUsedAt])
+}
+
+model Story {
+  id         String       @id @default(uuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       StoryType
+  ciphertext String
+  mediaId    String?
+  media      Media?       @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  privacy    StoryPrivacy @default(ALL_CONTACTS)
+  expiresAt  DateTime
+  createdAt  DateTime     @default(now())
+
+  views      StoryView[]
+  recipients StoryRecipient[]
+
+  @@index([expiresAt])
+  @@index([userId, createdAt])
+}
+
+model StoryView {
+  id       String   @id @default(uuid())
+  storyId  String
+  story    Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  viewerId String
+  viewer   User     @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  viewedAt DateTime @default(now())
+
+  @@unique([storyId, viewerId])
+}
+
+model StoryRecipient {
+  id      String @id @default(uuid())
+  storyId String
+  story   Story  @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+}
+
+model Note {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ciphertext String
+  isPinned   Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  @@index([userId, updatedAt])
+}
+
+model Call {
+  id              String     @id @default(uuid())
+  callerId        String
+  caller          User       @relation("Caller", fields: [callerId], references: [id], onDelete: Cascade)
+  calleeId        String
+  callee          User       @relation("Callee", fields: [calleeId], references: [id], onDelete: Cascade)
+  chatId          String?
+  type            CallType
+  status          CallStatus @default(RINGING)
+  createdAt       DateTime   @default(now())
+  answeredAt      DateTime?
+  endedAt         DateTime?
+  durationSeconds Int        @default(0)
+
+  @@index([callerId, createdAt])
+  @@index([calleeId, createdAt])
+}
