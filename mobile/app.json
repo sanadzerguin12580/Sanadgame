@@ -1,0 +1,102 @@
+{
+  "expo": {
+    "name": "Wasl",
+    "slug": "wasl-chat",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "scheme": "waslchat",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0B7A75",
+    "primaryColor": "#0B7A75",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.waslchat.app",
+      "infoPlist": {
+        "UIBackgroundModes": ["audio", "voip", "remote-notification"],
+        "NSPhotoLibraryUsageDescription": "Wasl needs access to your photos so you can share images, videos, stickers and status updates.",
+        "NSPhotoLibraryAddUsageDescription": "Wasl saves photos you choose to keep to your library.",
+        "NSCameraUsageDescription": "Wasl uses the camera to take photos, record videos and make video calls.",
+        "NSMicrophoneUsageDescription": "Wasl uses the microphone to record voice messages and make calls.",
+        "NSContactsUsageDescription": "Wasl uses your contacts to help you find friends who already use the app."
+      }
+    },
+    "android": {
+      "package": "com.waslchat.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B7A75",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "INTERNET",
+        "CAMERA",
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS",
+        "READ_CONTACTS",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-video",
+      "expo-localization",
+      "expo-sharing",
+      "expo-image",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Wasl to use the microphone for voice messages and calls."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Wasl to access your photos to share them in chats and status.",
+          "cameraPermission": "Allow Wasl to use the camera to take photos and videos.",
+          "microphonePermission": "Allow Wasl to use the microphone to record video with sound."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Wasl to use the camera to take photos and videos.",
+          "microphonePermission": "Allow Wasl to use the microphone to record video with sound.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow Wasl to read your contacts to find friends who use the app."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Wasl to share your current location in a chat."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0B7A75"
+        }
+      ],
+      "@config-plugins/react-native-webrtc"
+    ],
+    "extra": {
+      "apiUrl": "http://localhost:4000"
+    }
+  }
+}

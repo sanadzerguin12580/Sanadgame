@@ -1,0 +1,26 @@
+appId: com.waslchat.app
+name: Send a photo from the gallery
+---
+- runFlow: 02-send-message.yaml
+- tapOn:
+    id: "composer-attach"
+- tapOn:
+    text: ".*(Photo library|Galerie|المعرض).*"
+    index: 0
+# Device photo picker (Android): choose the first photo. On iOS the system
+# picker differs; select a photo manually or adapt this step.
+- extendedWaitUntil:
+    visible:
+      id: "composer-attach"
+    timeout: 30000
+- tapOn:
+    text: ".*(Photo|Image).*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    notVisible:
+      text: ".*(Uploading|Envoi|جارٍ الرفع).*"
+    timeout: 60000
+# The uploaded photo bubble shows the clock status and no retry button.
+- assertNotVisible:
+    text: ".*(Retry|Réessayer|إعادة المحاولة).*"

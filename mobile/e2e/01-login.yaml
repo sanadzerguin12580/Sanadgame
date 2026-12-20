@@ -1,0 +1,46 @@
+appId: com.waslchat.app
+name: Login with OTP and complete the profile
+---
+- launchApp:
+    clearState: true
+# Wait for the phone screen (works with any device language).
+- extendedWaitUntil:
+    visible:
+      id: "phone-input"
+    timeout: 20000
+- tapOn:
+    id: "phone-input"
+- inputText: "555000001"
+- tapOn:
+    id: "phone-continue"
+# OTP screen: the development build shows the code on screen when OTP_DEV_MODE=true.
+- extendedWaitUntil:
+    visible:
+      id: "otp-input"
+    timeout: 15000
+- copyTextFrom: ".*(Dev code|Code de développement|رمز التطوير).*"
+- tapOn:
+    id: "otp-input"
+- pasteText
+# A new account lands on the profile screen; an existing account goes straight to Chats.
+- extendedWaitUntil:
+    visible:
+      id: "profile-name|chats-new-button"
+    timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: "profile-name"
+    commands:
+      - tapOn:
+          id: "profile-name"
+      - inputText: "Maestro Tester"
+      - hideKeyboard
+      - tapOn:
+          id: "profile-finish"
+- extendedWaitUntil:
+    visible:
+      id: "chats-new-button"
+    timeout: 20000
+- assertVisible:
+    id: "tab-chats"

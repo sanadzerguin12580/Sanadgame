@@ -1,0 +1,35 @@
+appId: com.waslchat.app
+name: Create and reopen a private note
+---
+- runFlow: 01-login.yaml
+- tapOn:
+    id: "tab-notes"
+- extendedWaitUntil:
+    visible:
+      id: "note-add-button"
+    timeout: 10000
+- tapOn:
+    id: "note-add-button"
+- extendedWaitUntil:
+    visible:
+      text: ".*(Note title|Titre de la note|عنوان الملاحظة).*"
+    timeout: 10000
+- tapOn: ".*(Note title|Titre de la note|عنوان الملاحظة).*"
+- inputText: "Maestro note"
+- tapOn:
+    text: ".*(Add text|Texte|نص).*"
+    index: 0
+- tapOn: ".*(Write something|Écrivez quelque chose|اكتب شيئاً).*"
+- inputText: "Remember the milk"
+- hideKeyboard
+- tapOn:
+    text: ".*(Save|Enregistrer|حفظ).*"
+- extendedWaitUntil:
+    visible: "Maestro note"
+    timeout: 15000
+- tapOn:
+    text: "Maestro note"
+    index: 0
+- extendedWaitUntil:
+    visible: "Remember the milk"
+    timeout: 10000

@@ -1,0 +1,23 @@
+appId: com.waslchat.app
+name: Switch language and theme from Settings
+---
+- runFlow: 01-login.yaml
+- tapOn:
+    id: "tab-settings"
+- extendedWaitUntil:
+    visible:
+      text: ".*(Appearance|Apparence|المظهر).*"
+    timeout: 10000
+- tapOn:
+    text: ".*(Appearance|Apparence|المظهر).*"
+- extendedWaitUntil:
+    visible: "English"
+    timeout: 10000
+- tapOn: "English"
+- assertVisible: "Theme"
+- tapOn: "Dark"
+- tapOn:
+    text: ".*(العربية).*"
+    index: 0
+- waitForAnimationToEnd
+- assertVisible: "السمة"

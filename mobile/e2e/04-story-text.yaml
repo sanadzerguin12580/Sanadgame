@@ -1,0 +1,36 @@
+appId: com.waslchat.app
+name: Publish a text status
+---
+- runFlow: 01-login.yaml
+- tapOn:
+    id: "tab-stories"
+- extendedWaitUntil:
+    visible:
+      id: "story-add-button"
+    timeout: 10000
+- tapOn:
+    id: "story-add-button"
+- extendedWaitUntil:
+    visible:
+      text: ".*(Write a status|Écrivez un statut|اكتب حالة).*"
+    timeout: 10000
+- tapOn: ".*(Write a status|Écrivez un statut|اكتب حالة).*"
+- inputText: "Maestro status"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: ".*(Add a status|Ajouter un statut|إضافة حالة).*"
+    direction: DOWN
+- tapOn:
+    text: ".*(Add a status|Ajouter un statut|إضافة حالة).*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      text: ".*(OK|حسناً).*"
+    timeout: 20000
+- tapOn:
+    text: ".*(OK|حسناً).*"
+- extendedWaitUntil:
+    visible:
+      id: "story-add-button"
+    timeout: 10000

@@ -1,0 +1,35 @@
+appId: com.waslchat.app
+name: Start a chat and send a text message
+---
+- runFlow: 01-login.yaml
+- tapOn:
+    id: "chats-new-button"
+# First sheet option: New chat
+- tapOn:
+    text: ".*(New chat|Nouvelle discussion|محادثة جديدة).*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      text: ".*(Search by name or number|Rechercher par nom ou numéro|ابحث بالاسم أو برقم الهاتف).*"
+    timeout: 10000
+- tapOn: ".*(Search by name or number|Rechercher par nom ou numéro|ابحث بالاسم أو برقم الهاتف).*"
+- inputText: "Amina"
+- extendedWaitUntil:
+    visible: "Amina"
+    timeout: 10000
+- tapOn:
+    text: "Amina"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "message-input"
+    timeout: 15000
+- tapOn:
+    id: "message-input"
+- inputText: "Hello from Maestro"
+- tapOn:
+    id: "composer-send"
+- extendedWaitUntil:
+    visible: "Hello from Maestro"
+    timeout: 10000
+- assertVisible: "Hello from Maestro"
