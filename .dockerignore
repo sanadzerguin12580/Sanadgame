@@ -1,0 +1,20 @@
+# Docker build context is the repository root. The backend image needs only
+# /shared and /backend; exclude everything else to keep the build small and fast.
+.git
+.github
+node_modules
+**/node_modules
+**/.env
+**/.env.*
+**/*.log
+backend/uploads
+backend/dist
+backend/tests
+shared/dist
+mobile
+docs
+index.html
+css
+js
+*.md
+*.zip

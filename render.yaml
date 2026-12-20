@@ -1,0 +1,60 @@
+# Free TEST deployment on Render (https://render.com).
+#
+# On a phone browser: render.com → New → Blueprint → connect this repository →
+# set the Blueprint branch to chat-app (Render form field) → Apply. Render
+# creates the web service and a free PostgreSQL database from this file.
+# Step-by-step guide: docs/PHONE_DEPLOY.md.
+#
+# This is a test setup, not production:
+#   - NODE_ENV=development + OTP_DEV_MODE=true: the login code is shown in
+#     the app instead of being sent by SMS.
+#   - Media is stored on the instance disk and is lost when the service
+#     restarts or redeploys.
+#   - The free PostgreSQL database expires 30 days after creation.
+#   - Redis is not configured: the backend uses an in-memory store.
+databases:
+  - name: wasl-db
+    databaseName: chat_app
+    user: chat
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: wasl-backend
+    runtime: docker
+    branch: chat-app
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: development
+      - key: LOG_LEVEL
+        value: info
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wasl-db
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: OTP_DEV_MODE
+        value: "true"
+      - key: SMS_PROVIDER
+        value: console
+      - key: STORAGE_DRIVER
+        value: local
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: PUBLIC_API_URL
+        value: https://wasl-backend.onrender.com
+      - key: SEED_ON_START
+        value: "true"

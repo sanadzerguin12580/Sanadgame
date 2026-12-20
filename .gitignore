@@ -20,3 +20,10 @@ build/
 
 # ملفات مضغوطة
 *.zip
+
+# Keep environment templates under version control
+!.env.example
+!**/.env.example
+
+# Backend local uploads
+backend/uploads/
